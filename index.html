@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="description" content="Our Semester Planner - A collaborative task management system for Methni & Pawara">
+  <meta name="theme-color" content="#ff8a7a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Our Semester Planner · February 2026</title>
+  
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading planner...</p>
+  </div>
+
+  <!-- Main Container -->
+  <div class="planner-wrapper">
+    <main class="planner-container">
+      
+      <!-- Header Section -->
+      <header class="top-section">
+        <div class="date-header" role="banner">
+          <span class="date-label">Today</span>
+          <time class="date-value" id="currentDateDisplay" datetime=""></time>
+        </div>
+        <h1 class="main-title">
+          <i class="fas fa-heart" aria-hidden="true"></i>
+          <span>Our Semester Planner</span>
+        </h1>
+      </header>
+
+      <!-- Monthly Calendar Section -->
+      <section class="calendar-section" aria-labelledby="calendar-heading">
+        <div class="calendar-header">
+          <h2 id="calendar-heading">
+            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+            <span id="monthDisplay">February 2026</span>
+          </h2>
+          <div class="calendar-header-right">
+            <div class="color-legend" role="list" aria-label="Task color legend">
+              <div class="legend-item" role="listitem">
+                <span class="color-dot methni-dot" aria-hidden="true"></span>
+                <span>Methni</span>
+              </div>
+              <div class="legend-item" role="listitem">
+                <span class="color-dot pawara-dot" aria-hidden="true"></span>
+                <span>Pawara</span>
+              </div>
+              <div class="legend-item" role="listitem">
+                <span class="color-dot both-dot" aria-hidden="true"></span>
+                <span>Both</span>
+              </div>
+            </div>
+            <nav class="month-nav" aria-label="Month navigation">
+              <button id="prevMonthBtn" class="month-nav-btn" aria-label="Previous month" type="button">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <button id="nextMonthBtn" class="month-nav-btn" aria-label="Next month" type="button">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </nav>
+          </div>
+        </div>
+        
+        <!-- Calendar Weekdays -->
+        <div class="calendar-weekdays" role="row" aria-label="Days of the week">
+          <div role="columnheader">Mon</div>
+          <div role="columnheader">Tue</div>
+          <div role="columnheader">Wed</div>
+          <div role="columnheader">Thu</div>
+          <div role="columnheader">Fri</div>
+          <div role="columnheader">Sat</div>
+          <div role="columnheader">Sun</div>
+        </div>
+        
+        <!-- Calendar Grid -->
+        <div id="calendarDays" class="calendar-grid" role="grid" aria-label="Calendar days"></div>
+        
+        <!-- Tasks Scheduled Info -->
+        <div class="tasks-scheduled-line" role="status" aria-live="polite">
+          <span class="dot-circle" aria-hidden="true"></span>
+          <span>Tasks scheduled:</span>
+          <span id="tasksScheduledDates" class="scheduled-dates">Loading...</span>
+        </div>
+        
+        <div class="calendar-legend">
+          <span class="legend-tip">
+            <i class="fas fa-info-circle" aria-hidden="true"></i>
+            <span>Click date for details</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Weekly View Section -->
+      <section class="week-section" aria-labelledby="week-heading">
+        <div class="week-header">
+          <h2 id="week-heading">
+            <i class="fas fa-calendar-week" aria-hidden="true"></i>
+            <span id="weekTitle">Week 1 Days</span>
+          </h2>
+          <nav class="week-nav" aria-label="Week navigation">
+            <button id="prevWeekBtn" class="week-nav-btn" aria-label="Previous week" type="button">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              <span class="btn-text">Prev</span>
+            </button>
+            <span id="weekRangeDisplay" class="week-range-badge" role="status">Feb 9 - Feb 15</span>
+            <button id="nextWeekBtn" class="week-nav-btn" aria-label="Next week" type="button">
+              <span class="btn-text">Next</span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </nav>
+        </div>
+        
+        <!-- Week Table -->
+        <div class="week-table-container">
+          <table class="week-table" role="table" aria-label="Weekly task overview">
+            <thead>
+              <tr role="row">
+                <th scope="col"><span class="day-full">Monday</span><span class="day-short">Mon</span></th>
+                <th scope="col"><span class="day-full">Tuesday</span><span class="day-short">Tue</span></th>
+                <th scope="col"><span class="day-full">Wednesday</span><span class="day-short">Wed</span></th>
+                <th scope="col"><span class="day-full">Thursday</span><span class="day-short">Thu</span></th>
+                <th scope="col"><span class="day-full">Friday</span><span class="day-short">Fri</span></th>
+                <th scope="col"><span class="day-full">Saturday</span><span class="day-short">Sat</span></th>
+                <th scope="col"><span class="day-full">Sunday</span><span class="day-short">Sun</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="weekDateRow" role="row"></tr>
+              <tr id="weekTasksRow" role="row"></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Add Task Form -->
+      <section class="task-form-card" aria-labelledby="form-heading">
+        <h3 id="form-heading">
+          <i class="fas fa-tasks" aria-hidden="true"></i>
+          <span>Add New Task</span>
+        </h3>
+        <form id="taskForm" aria-label="Add new task form">
+          <div class="form-row">
+            <div class="input-group">
+              <label for="title">
+                <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                <span>Task</span>
+              </label>
+              <input 
+                type="text" 
+                id="title" 
+                name="title"
+                placeholder="e.g. buy flowers" 
+                required
+                aria-required="true"
+                autocomplete="off"
+                maxlength="100">
+            </div>
+            <div class="input-group">
+              <label for="date">
+                <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                <span>Date</span>
+              </label>
+              <input 
+                type="date" 
+                id="date" 
+                name="date"
+                required
+                aria-required="true">
+            </div>
+            <div class="input-group">
+              <label for="person">
+                <i class="fas fa-user" aria-hidden="true"></i>
+                <span>Person</span>
+              </label>
+              <select id="person" name="person" aria-label="Select person">
+                <option value="Methni">👤 Methni</option>
+                <option value="Pawara">💙 Pawara</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-add">
+            <i class="fas fa-plus-circle" aria-hidden="true"></i>
+            <span>Add Task</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- All Tasks -->
+        <section class="dashboard-card" aria-labelledby="all-tasks-heading">
+          <h2 id="all-tasks-heading">
+            <i class="fas fa-list-check" aria-hidden="true"></i>
+            <span>All Tasks</span>
+          </h2>
+          <ul id="taskList" class="tasks-list" role="list" aria-label="All tasks">
+            <li class="empty-message">No tasks yet. Add your first task!</li>
+          </ul>
+        </section>
+
+        <!-- Methni Tasks -->
+        <section class="dashboard-card" aria-labelledby="methni-tasks-heading">
+          <h2 id="methni-tasks-heading">
+            <i class="fas fa-calendar-week" aria-hidden="true"></i>
+            <span>All Methni Tasks</span>
+          </h2>
+          <ul id="weeklyTasks" class="tasks-list" role="list" aria-label="Methni tasks">
+            <li class="empty-message">✨ No Methni tasks</li>
+          </ul>
+        </section>
+
+        <!-- Pawara Tasks -->
+        <section class="dashboard-card" aria-labelledby="pawara-tasks-heading">
+          <h2 id="pawara-tasks-heading">
+            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+            <span>All Pawara Tasks</span>
+          </h2>
+          <ul id="calendarTasks" class="tasks-list" role="list" aria-label="Pawara tasks">
+            <li class="empty-message">💙 No Pawara tasks</li>
+          </ul>
+        </section>
+        
+      </div>
+
+      <!-- Footer -->
+      <footer role="contentinfo">
+        <i class="fas fa-cloud-moon" aria-hidden="true"></i>
+        <span>Blurred & Frosted · Shared with Love</span>
+        <span class="footer-heart">✨ Methni · Pawara</span>
+      </footer>
+      
+    </main>
+  </div>
+
+  <!-- Live Hover Notification (Desktop only) -->
+  <div id="liveNotification" class="live-notification" role="tooltip" aria-live="polite" hidden>
+    <div class="live-notification-content">
+      <i class="fas fa-tasks" aria-hidden="true"></i>
+      <span id="liveNotificationText">Task details</span>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main Script -->
+  <script src="script.js"></script>
+</body>
+</html>
